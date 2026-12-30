@@ -1,0 +1,3 @@
+// Simulates 150 games per level and prints the win rate. Needs Playwright. Usage: node tests/difficulty.js 1 20
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto(require('url').pathToFileURL(require('path').join(__dirname,'../index.html')).href);
+console.log(await p.evaluate(([a,z])=>{const o=[];for(let n=a;n<=z;n++){let w=0,l=0;for(let i=0;i<150;i++){const r=haat.sim(n,.7);w+=r.win;l+=r.left}o.push('L'+n+' '+Math.round(w/1.5)+'% left '+(l/150).toFixed(1))}return o.join('\n')},[+process.argv[2],+process.argv[3]]));await b.close()})()
