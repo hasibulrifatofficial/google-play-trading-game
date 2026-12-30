@@ -44,6 +44,7 @@ header .coin{background:#3a1230;color:#fff;border-radius:22px;padding:0 12px 0 8
 #board{position:relative;background:#0d4f57;border-radius:14px;box-shadow:0 0 0 5px #fff,0 0 0 6px #0002;touch-action:none;overflow:hidden;cursor:pointer}
 #cells i{position:absolute;background:#12606a}
 #cells i.a{background:#0f565f}
+#cells i.d::after{box-shadow:inset 0 0 0 4px #a30f42,inset 0 0 0 7px #fff!important}
 #cells i.m::after{content:"";position:absolute;inset:4%;border-radius:18%;background:repeating-linear-gradient(45deg,#f4b6cb 0 5px,#ef9ab7 5px 10px);box-shadow:inset 0 0 0 2px #d81e5b}
 .t{position:absolute;left:0;top:0;transition:transform .2s cubic-bezier(.4,0,.6,1.1)}
 .t svg{position:absolute;inset:5%;width:90%;height:90%;transition:transform .16s,opacity .16s}
@@ -66,7 +67,7 @@ dialog p{margin:0 0 12px}
 dialog button{width:100%;margin-top:9px;min-height:50px;font-size:18px}
 dialog .go{background:#d81e5b;color:#fff;box-shadow:0 3px 0 #8d0f39}
 .stars svg{width:62px;height:62px}
-.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lv{position:relative;max-height:46vh;overflow-y:auto;padding:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .lv button{margin:0;padding:4px 0;font-size:18px;min-height:52px}
 .lv small{display:block;font-size:13px;color:#a05a00;height:15px}
 .how{text-align:left;display:grid;gap:9px;margin:12px 0}
@@ -124,11 +125,31 @@ rnd=n=>Math.random()*n|0,use=(s,x='')=>`<svg ${x} aria-hidden="true"><use href="
 const LV=[
 [18,5,{0:18}],[20,5,{1:18,2:18}],[22,5,{},0,330],[22,5,{3:24,0:24}],[28,5,{},'low'],
 [24,6,{4:20,5:20}],[25,6,{},0,390],[25,6,{1:18},'mid'],[26,6,{0:20,2:20,4:20}],[26,6,{},'cross'],
-[24,6,{5:22,3:22}],[26,6,{},'mid',400],[26,6,{1:24,4:24}],[31,6,{2:18},'low'],[25,6,{},0,430],
-[27,6,{0:22,1:22,5:22}],[33,6,{},'edge'],[27,6,{3:26,4:22}],[28,6,{},'cross',380],[28,6,{0:22,2:22},'mid']];
-const level=n=>{const over=Math.max(0,Math.ceil((n-20)/10)),l=LV[n<=20?n-1:10+(n-21)%10];
- const o={};for(const k in l[2])o[k]=l[2][k]+over*2;return{moves:Math.max(20,l[0]-(over>>1)),kinds:l[1],orders:o,mat:l[3],sale:l[4]?l[4]+over*15:0}};
-const MAT={low:r=>r>5,mid:(r,c)=>r>1&&r<6&&c>1&&c<5,cross:(r,c)=>c===3||r===4,edge:(r,c)=>(r===0||r===7||c===0||c===6)&&(r+c)%2===0};
+[24,6,{5:22,3:22}],[26,6,{},'mid',400],[26,6,{1:24,4:24}],[29,5,{2:16},'low'],[25,6,{},0,430],
+[27,6,{0:22,1:22,5:22}],[27,5,{},'edge'],[27,6,{3:26,4:22}],[28,6,{},'cross',380],[28,6,{0:22,2:22},'mid'],
+[35,6,{5:26}],[29,6,{4:21,5:21}],[34,6,{},'heart'],[23,6,{},0,380],[33,6,{1:14},'belt'],
+[29,6,{0:20,1:20,2:20}],[32,5,{},'x',300],[26,6,{},'mid2'],[26,6,{3:19,5:19},0,390],[30,6,{3:10,4:10},'cross'],
+[33,6,{2:26}],[29,6,{1:22,2:22}],[35,6,{},'ring'],[23,6,{},0,400],[34,6,{4:19},'cross'],
+[30,6,{3:21,4:21,5:21}],[35,5,{},'low',300],[26,5,{},'belt2'],[25,6,{0:19,2:19},0,400],[36,6,{0:10,1:10},'lanes'],
+[34,6,{5:27}],[30,6,{4:23,5:23}],[27,5,{},'steps'],[23,6,{},0,410],[32,6,{1:20},'heart'],
+[31,6,{0:22,1:22,2:22}],[25,6,{},'diamond',390],[31,6,{},'diamond2'],[26,6,{3:20,5:20},0,420],[22,6,{3:15,4:15},'mid2'],
+[35,6,{2:28}],[29,6,{1:23,2:23}],[24,6,{},'diamond'],[23,6,{},0,420],[30,6,{4:21},'ring'],
+[29,6,{3:22,4:22,5:22}],[29,6,{},'cross',390],[32,6,{},'cross'],[25,6,{0:20,2:20},0,430],[25,6,{0:16,1:16},'belt'],
+[35,6,{5:29}],[30,6,{4:24,5:24}],[31,5,{},'stairs'],[23,6,{},0,430],[24,5,{1:16},'steps'],
+[29,6,{0:23,1:23,2:23}],[30,6,{},'heart',400],[30,6,{},'heart'],[26,6,{3:21,5:21},0,440],[29,6,{3:11,4:11},'diamond2'],
+[33,6,{2:30}],[30,6,{1:25,2:25}],[36,6,{},'lanes'],[25,6,{},0,450],[25,6,{4:22},'diamond'],
+[29,6,{3:23,4:23,5:23}],[25,6,{},'ring',410],[21,6,{},'mid2'],[27,6,{0:22,2:22},0,450],[23,6,{0:12,1:12},'cross'],
+[35,6,{5:31}],[31,6,{4:26,5:26}],[21,6,{},'mid2'],[24,6,{},0,460],[28,5,{1:16},'stairs'],
+[30,6,{0:24,1:24,2:24}],[21,5,{},'steps',360],[22,5,{},'x'],[26,6,{3:22,5:22},0,470],[36,6,{3:15,4:15},'top2'],
+[35,6,{2:32}],[31,6,{1:26,2:26}],[23,6,{},'belt'],[24,6,{},0,470],[34,6,{4:21},'lanes'],
+[31,6,{3:25,4:25,5:25}],[22,6,{},'diamond',440],[27,6,{},'diamond2'],[27,6,{0:23,2:23},0,480],[30,6,{0:18,1:18},'dots']];
+const LAST=100,level=n=>{const l=LV[n-1];return{moves:l[0],kinds:l[1],orders:l[2],mat:l[3]||'',sale:l[4]||0}};
+/* Cloth layouts. A name ending in 2, such as ring2, lays two cloths on each cell. */
+const MAT={low:r=>r>5,mid:(r,c)=>r>1&&r<6&&c>1&&c<5,cross:(r,c)=>c===3||r===4,edge:(r,c)=>(r===0||r===7||c===0||c===6)&&(r+c)%2===0,
+ ring:(r,c)=>r>0&&r<7&&c>0&&c<6&&(r===1||r===6||c===1||c===5),x:(r,c)=>r<7&&(r===c||r+c===6),top:r=>r<2,
+ diamond:(r,c)=>Math.abs(r-3.5)+Math.abs(c-3)<=2.5,lanes:(r,c)=>c%2===1&&r>1,steps:(r,c)=>r-c===1||r-c===2,
+ heart:(r,c)=>['0110110','1111111','1111111','0111110','0011100','0001000'][r-1]?.[c]==='1',belt:r=>r===3||r===4,dots:(r,c)=>r%2===1&&c%2===1,stairs:(r,c)=>c>=7-r&&r>3};
+const cloth=(m,r,c)=>m&&MAT[m.replace('2','')](r,c)?(m.endsWith('2')?2:1):0;
 const COST={mallet:300,shuffle:200,moves:500};
 let id=1,S,save={max:1,lv:1,coins:400,stars:{},mute:false,seen:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem('haat1')||'{}'))}catch(e){}
@@ -144,9 +165,9 @@ function groups(){const gs=[];for(const r of runs()){const key=r.cells.map(p=>p+
  const g={k:r.k,runs:[r],set:new Set(key)};for(const h of hit){g.runs.push(...h.runs);h.set.forEach(x=>g.set.add(x));gs.splice(gs.indexOf(h),1)}gs.push(g)}return gs}
 function fillBoard(){do{S.g=[];for(let r=0;r<H;r++){S.g.push([]);for(let c=0;c<W;c++){let k;do k=rnd(S.kinds);while((S.g[r][c-1]?.k===k&&S.g[r][c-2]?.k===k)||(S.g[r-1]?.[c]?.k===k&&S.g[r-2]?.[c]?.k===k));S.g[r].push(tile(k))}}}while(!moves().length)}
 function newPrices(){const old=S.price;let p;do p=Array.from({length:S.kinds},()=>1+rnd(5));while(!p.includes(5)||!p.includes(1)||(old&&p+''===old+''));S.price=p;S.tick=5}
-function start(n){const l=level(n);S={lv:n,kinds:l.kinds,left:l.moves,total:l.moves,orders:{...l.orders},sale:l.sale,till:0,mat:[],face:(n-1)%5,free:true,g:[]};
- for(let r=0;r<H;r++)S.mat.push(Array.from({length:W},(_,c)=>l.mat&&MAT[l.mat](r,c)?1:0));newPrices();fillBoard()}
-const mats=()=>S.mat.flat().filter(Boolean).length,
+function start(n,l=level(n)){S={lv:n,kinds:l.kinds,left:l.moves,total:l.moves,orders:{...l.orders},sale:l.sale,till:0,mat:[],face:(n-1)%5,free:true,g:[]};
+ for(let r=0;r<H;r++)S.mat.push(Array.from({length:W},(_,c)=>cloth(l.mat,r,c)));newPrices();fillBoard()}
+const mats=()=>S.mat.flat().reduce((a,b)=>a+b,0),
 won=()=>Object.values(S.orders).every(n=>n<=0)&&!mats()&&S.till>=S.sale;
 const flip=(a,b)=>{const t=S.g[a[0]][a[1]];S.g[a[0]][a[1]]=S.g[b[0]][b[1]];S.g[b[0]][b[1]]=t};
 const all=f=>{const o=[];for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(at(r,c)&&f(at(r,c),r,c))o.push([r,c]);return o};
@@ -169,7 +190,7 @@ function step(seed,near,combo){const hit=new Map(),q=[],make=[],add=(r,c)=>{if(a
   if(t.s==='bomb')for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)add(r+i,c+j);
   if(t.s==='star'){const k=rnd(S.kinds);all(u=>u.k===k).forEach(p=>add(...p))}}
  let gain=0,sr=0,sc=0;const gone=[];
- for(const[r,c]of hit.values()){const t=at(r,c);gone.push(t.id);sr+=r;sc+=c;if(t.k>=0){gain+=S.price[t.k];if(t.k in S.orders)S.orders[t.k]=Math.max(0,S.orders[t.k]-1)}S.mat[r][c]=0;S.g[r][c]=null}
+ for(const[r,c]of hit.values()){const t=at(r,c);gone.push(t.id);sr+=r;sc+=c;if(t.k>=0){gain+=S.price[t.k];if(t.k in S.orders)S.orders[t.k]=Math.max(0,S.orders[t.k]-1)}if(S.mat[r][c])S.mat[r][c]--;S.g[r][c]=null}
  for(const m of make)S.g[m.p[0]][m.p[1]]=tile(m.k,m.s);
  gain=Math.round(gain*(1+.25*(combo-1)));S.till+=gain;return{gone,gain,fired,make,r:sr/hit.size,c:sc/hit.size}}
 function drop(){const born=[];for(let c=0;c<W;c++){let w=H-1;for(let r=H-1;r>=0;r--)if(at(r,c)){const t=S.g[r][c];S.g[r][c]=null;S.g[w--][c]=t}
@@ -188,7 +209,7 @@ function draw(born=[]){const seen=new Set(),from=new Map(born.map(b=>[b[0],b]));
   if(!e){e=document.createElement('div');e.className='t';e.innerHTML=art(t);e.dataset.s=t.s;e.style.width=e.style.height=size+'px';const b=from.get(t.id);put(e,b?b[1]:r,c);$('tiles').append(e);els.set(t.id,e);if(b)e.offsetWidth}
   if(e.dataset.s!==t.s){e.innerHTML=art(t);e.dataset.s=t.s}put(e,r,c);e.classList.toggle('sel',!!sel&&sel[0]===r&&sel[1]===c)}
  for(const[i,e]of els)if(!seen.has(i)){e.remove();els.delete(i)}
- [...$('cells').children].forEach((e,i)=>e.classList.toggle('m',!!S.mat[i/W|0][i%W]));
+ [...$('cells').children].forEach((e,i)=>{const m=S.mat[i/W|0][i%W];e.classList.toggle('m',m>0);e.classList.toggle('d',m>1)});
  $('cur').style.cssText=`width:${size}px;height:${size}px;left:${cur[1]*size}px;top:${cur[0]*size}px`}
 function fit(){const w=$('wrap');size=Math.max(24,Math.floor(Math.min((w.clientWidth-14)/W,(w.clientHeight-14)/H,84)));const b=$('board').style;b.width=size*W+'px';b.height=size*H+'px';
  [...$('cells').children].forEach((e,i)=>e.style.cssText=`width:${size}px;height:${size}px;left:${i%W*size}px;top:${(i/W|0)*size}px`);
@@ -196,7 +217,7 @@ function fit(){const w=$('wrap');size=Math.max(24,Math.floor(Math.min((w.clientW
 const FACES=[['#8d5a3b','#2b1620','#0d6e74','M18 40C16 6 84 6 82 40 74 26 60 22 50 22S26 26 18 40z',''],['#c68a5e','#d81e5b','#d81e5b','M14 94C10 40 14 6 50 6s40 34 36 88H70c8-22 10-44 2-56-14-8-30-8-44 0-8 12-6 34 2 56z',''],['#a06a45','#fff','#5a1f9c','M20 34C22 10 78 10 80 34 60 27 40 27 20 34z','<path d="M36 62q14-9 28 0-14 7-28 0z" fill="#fff"/>'],['#e0a878','#5b2a14','#ff8a1e','M16 60C8 8 92 8 84 60 80 40 72 30 60 26 46 34 24 34 16 60z',''],['#6f4228','#ffc52e','#1b7fd6','M18 36C16 4 84 4 82 36 60 28 40 28 18 36z','<path d="M36 61q14-8 28 0-14 5-28 0z" fill="#2b1620"/>']];
 function face(happy){const f=FACES[S.face];$('face').innerHTML=`<path fill="${f[2]}" d="M8 98c2-20 20-26 42-26s40 6 42 26z"/><path fill="${f[0]}" d="M41 62h18v15q-9 8-18 0z"/><ellipse cx="50" cy="46" rx="27" ry="29" fill="${f[0]}"/><path fill="${f[1]}" d="${f[3]}"/><circle cx="40" cy="45" r="3.6" fill="#2b1620"/><circle cx="60" cy="45" r="3.6" fill="#2b1620"/><path d="M41 ${happy?60:63}q9 ${happy?11:5} 18 0" fill="${happy?'#fff':'none'}" stroke="#2b1620" stroke-width="2.6" stroke-linecap="round"/>${f[4]}`}
 function hud(){const L=[];for(const k in S.orders)L.push(['k'+k,S.orders[k],NAMES[k]]);if(level(S.lv).mat)L.push(['mat',mats(),'Cloths to clear']);if(S.sale)L.push(['coin',Math.max(0,S.sale-S.till),'Coins still to earn']);
- $('want').innerHTML=`<div id="say" style="font-weight:500;font-size:14px">${S.sale&&L.length===1?'Sell while prices are high':L.some(l=>l[0]==='mat')?'Match on the pink cloths':'I would like to buy'}</div>`+L.map(l=>`<div class="${l[1]?'':'ok'}" title="${l[2]}">${use(l[0])}<span aria-label="${l[2]}: ${l[1]} left">${l[1]||'Done'}</span></div>`).join('');
+ $('want').innerHTML=`<div id="say" style="font-weight:500;font-size:14px">${S.sale&&L.length===1?'Sell while prices are high':L.some(l=>l[0]==='mat')?(S.mat.flat().includes(2)?'Thick-edged cloths need two matches':'Match on the pink cloths'):'I would like to buy'}</div>`+L.map(l=>`<div class="${l[1]?'':'ok'}" title="${l[2]}">${use(l[0])}<span aria-label="${l[2]}: ${l[1]} left">${l[1]||'Done'}</span></div>`).join('');
  $('mv').innerHTML=`<b>${S.left}</b>moves`;$('mv').className=S.left<6?'low':'';
  $('pr').innerHTML=S.price.map((p,k)=>`<div class="${p>4?'hi':p<2?'lo':''}" title="${NAMES[k]} sells for ${p}">${use('k'+k)}${p}</div>`).join('');
  $('nx').innerHTML=`<b>${S.tick}</b>to new<br>prices`;$('wal').innerHTML=COIN+save.coins;$('lvb').textContent='Level '+S.lv;$('lvb').setAttribute('aria-label','Level '+S.lv+', choose level');
@@ -219,17 +240,17 @@ async function after(){store();if(S.tick<=0){newPrices();beep(660,.1);beep(880,.
  hud();if(won())return win();if(S.left<=0)return lose();
  if(!moves().length){float('Shuffling',3.5,3);mix();draw();await wait(300)}busy=false;nudge()}
 const open=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()},shut=()=>$('dlg').open&&$('dlg').close();
-function win(){busy=true;const bonus=S.left*10,n=S.left>=S.total*.3?3:S.left>=S.total*.12?2:1,earned=S.till+bonus;save.coins+=bonus;store();save.stars[S.lv]=Math.max(n,save.stars[S.lv]||0);save.max=Math.max(save.max,S.lv+1);save.lv=S.lv+1;store();hud();face(true);[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.13,i*.11));
- open(`<div class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>use('st',`style="fill:${i<=n?'#ffc52e':'#ead9e0'}"`)).join('')}</div><h2>Order filled</h2><p>You earned ${earned} coins${bonus?`, including ${bonus} for ${bonus/10} unused moves`:''}.</p><button class="go" data-a="next">Next level</button><button data-a="retry">Play again</button>`)}
+function win(){busy=true;const bonus=S.left*10,n=S.left>=S.total*.3?3:S.left>=S.total*.12?2:1,earned=S.till+bonus;save.coins+=bonus;store();save.stars[S.lv]=Math.max(n,save.stars[S.lv]||0);save.max=Math.min(LAST,Math.max(save.max,S.lv+1));save.lv=Math.min(LAST,S.lv+1);store();hud();face(true);[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.13,i*.11));
+ open(`<div class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>use('st',`style="fill:${i<=n?'#ffc52e':'#ead9e0'}"`)).join('')}</div><h2>${S.lv<LAST?'Order filled':'All 100 levels done'}</h2><p>You earned ${earned} coins${bonus?`, including ${bonus} for ${bonus/10} unused moves`:''}.</p>${S.lv<LAST?'<button class="go" data-a="next">Next level</button>':'<button class="go" data-a="levels">Choose a level</button>'}<button data-a="retry">Play again</button>`)}
 function lose(){busy=true;beep(220,.3);beep(165,.5,'triangle',.13,.2);const can=save.coins>=COST.moves;
  open(`<h2>Out of moves</h2><p>The customer is still waiting.</p>${S.free?'<button class="go" data-a="free">5 more moves, free once</button>':`<button class="go" data-a="buy" ${can?'':'disabled'}>5 more moves for ${COST.moves} coins</button>`}<button data-a="giveup">Try level again</button>`)}
 function help(){open(`<h2>Welcome to the haat</h2><div class="how"><div>${use('k0')}<span>Swap neighbours to line up three or more of the same goods.</span></div><div>${use('coin')}<span>Matched goods sell at today's price. Prices change every 5 moves, so wait for the good ones.</span></div><div>${use('s-row')}<span>Line up four to get a cart that clears a line. An L or T shape clears the tiles around it.</span></div><div>${use('star5')}<span>Line up five for a lantern. Swap it with any goods to sell all of them.</span></div></div><button class="go" data-a="close">Open the stall</button>`)}
-function pick(){const n=Math.max(20,Math.ceil(save.max/5)*5);open(`<h2>Levels</h2><div class="lv">${Array.from({length:n},(_,i)=>`<button data-l="${i+1}" ${i+1>save.max?'disabled':''} class="${i+1===S.lv?'go':''}">${i+1}<small style="${i+1===S.lv?'color:#fff':''}">${'★'.repeat(save.stars[i+1]||0)}</small></button>`).join('')}</div><button data-a="help">How to play</button><button data-a="close">Back to game</button>`)}
+function pick(){open(`<h2>Levels</h2><p>${Object.values(save.stars).reduce((a,b)=>a+b,0)} of ${LAST*3} stars</p><div class="lv">${Array.from({length:LAST},(_,i)=>`<button data-l="${i+1}" ${i+1>save.max?'disabled':''} class="${i+1===S.lv?'go':''}">${i+1}<small style="${i+1===S.lv?'color:#fff':''}">${'★'.repeat(save.stars[i+1]||0)}</small></button>`).join('')}</div><button data-a="help">How to play</button>${busy?'':'<button data-a="close">Back to game</button>'}`);const b=$('dlg').querySelector(`[data-l="${S.lv}"]`);b.focus({preventScroll:true});b.parentNode.scrollTop=b.offsetTop-b.parentNode.offsetTop-120}
 function begin(n){run++;save.lv=n;store();start(n);sel=null;tool=false;busy=false;els.forEach(e=>e.remove());els.clear();shut();face();hud();draw(all(()=>1).map(([r,c])=>[at(r,c).id,r-H,c]));nudge();$('live').textContent='Level '+n}
 const more=()=>{S.left+=5;shut();busy=false;hud();nudge()};
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)return begin(+b.dataset.l);
- ({next:()=>begin(S.lv+1),retry:()=>begin(S.lv),giveup:()=>begin(S.lv),free:()=>{S.free=false;more()},buy:()=>{save.coins-=COST.moves;store();more()},close:()=>{save.seen=true;store();shut();nudge()},help})[b.dataset.a]?.()});
-$('dlg').addEventListener('cancel',e=>{if($('dlg').querySelector('[data-a=next],[data-a=giveup]'))e.preventDefault();else{save.seen=true;store()}});
+ ({next:()=>begin(S.lv+1),retry:()=>begin(S.lv),giveup:()=>begin(S.lv),free:()=>{S.free=false;more()},buy:()=>{save.coins-=COST.moves;store();more()},levels:pick,close:()=>{save.seen=true;store();shut();nudge()},help})[b.dataset.a]?.()});
+$('dlg').addEventListener('cancel',e=>{if($('dlg').querySelector('[data-a=retry],[data-a=giveup]'))e.preventDefault();else{save.seen=true;store()}});
 $('lvb').onclick=()=>{if(!busy)pick()};$('snd').onclick=()=>{save.mute=!save.mute;store();hud()};
 $('bst').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.id.slice(2);if(save.coins<COST[k])return;
  if(k==='mallet'){tool=!tool;hud();return}save.coins-=COST[k];store();if(k==='moves')S.left+=5;else{busy=true;mix();draw();beep(500,.2);await wait(250);busy=false}hud();nudge()});
@@ -252,7 +273,7 @@ window.claude?.hot?.snapshot(()=>busy?{}:{S,id});
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
 window.haat={
  /* plays a level without drawing, for balancing: skill 0..1 = chance of the best move */
- sim(n,skill){const keep=S;start(n);let used=0;while(S.left>0&&!won()){let m=moves();if(!m.length){mix();continue}m.sort((a,b)=>b[2]-a[2]);const x=Math.random()<skill?m[0]:m[rnd(m.length)];
+ sim(n,skill,l){const keep=S;start(n,l||level(n));let used=0;while(S.left>0&&!won()){let m=moves();if(!m.length){mix();continue}m.sort((a,b)=>b[2]-a[2]);const x=Math.random()<skill?m[0]:m[rnd(m.length)];
   let seed=swap(x[0],x[1]),nr=[x[1],x[0]],c=1;S.left--;S.tick--;while(step(seed,nr,c++)){seed=nr=null;drop()}if(S.tick<=0)newPrices();used++}
   const o={win:won(),left:S.left,till:S.till,used};S=keep;return o},
  state:()=>S,best:()=>moves().sort((a,b)=>b[2]-a[2])[0],size:()=>size,busy:()=>busy,begin};

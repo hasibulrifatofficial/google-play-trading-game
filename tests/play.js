@@ -16,4 +16,10 @@ await p.click('#lvb');console.log(await dlg());await p.screenshot({path:require(
 await p.focus('#board');await p.keyboard.press('Enter');await p.keyboard.press('ArrowRight');await p.waitForTimeout(500);
 await p.reload();console.log('after reload',await chk(),await dlg());
 await p.evaluate(()=>{haat.begin(14);const g=haat.state().g;g[2][2].s='row';g[5][1].s='col'});await p.setViewportSize({width:391,height:780});await p.waitForTimeout(300);await p.screenshot({path:require('path').join(require('os').tmpdir(),'haat-phone.png')});
-console.log('errors',errs);await b.close()})()
+const bad=await p.evaluate(()=>{const o=[];for(let n=1;n<=100;n++){haat.begin(n);const w=document.getElementById('want'),b=document.getElementById('board').getBoundingClientRect();if(w.scrollWidth>w.clientWidth+1||b.width<230||document.querySelectorAll('.t').length!==56||/undefined|NaN/.test(document.getElementById('app').textContent))o.push(n)}return o});
+console.log('levels that fail to open or fit:',bad);if(bad.length)process.exitCode=1;
+await p.evaluate(()=>{haat.begin(68)});await p.click('#lvb');console.log('picker buttons',await p.$$eval('[data-l]',a=>a.length));await p.waitForTimeout(200);await p.screenshot({path:require('path').join(require('os').tmpdir(),'haat-picker.png')});await p.click('[data-a=close]');
+await p.evaluate(()=>{haat.begin(78)});await p.waitForTimeout(200);await p.screenshot({path:require('path').join(require('os').tmpdir(),'haat-double.png')});
+await p.evaluate(()=>{haat.begin(100);const s=haat.state();s.orders={};s.mat=s.mat.map(r=>r.map(()=>0))});
+await play(1);console.log('level 100 win:',await dlg());await p.screenshot({path:require('path').join(require('os').tmpdir(),'haat-last.png')});await p.click('[data-a=levels]');console.log('then:',await dlg());
+console.log('errors',errs);if(errs.length)process.exitCode=1;await b.close()})()
